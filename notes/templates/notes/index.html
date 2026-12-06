@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CyberNotes</title>
+</head>
+<body>
+  <p> Loggged in as: {{ user.username }} </p>
+  <form method="post" action="{% url 'logout' %}" >
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+  </form>
+
+  <p><a href="{% url 'add_note' %}">Add new note</a></p>
+  <p><a href="{% url 'search' %}">Search notes</a></p>
+
+  <h1>Notes</h1> 
+  <ul>
+    <li>Remember to finish your assignment.</li>
+    {% for note in notes %}
+      <li><a href="{% url 'note_detail' note.id %}">{{ note.content }}</a></li>
+    {% empty %}
+    {% endfor %}
+  </ul>
+</body> 
+</html>

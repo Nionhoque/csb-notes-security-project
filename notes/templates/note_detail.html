@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Note</title>
+</head>
+<body>
+  <h1>Note</h1>
+  {# vulnerability: xss, note content rendered without escaping #}
+  {# fix: remove the |safe filter below, use {{ note.content }} instead #}
+  <p>{{ note.content|safe }}</p>
+  <p>Owner: {{ note.owner.username }}</p>
+  <p><a href="{% url 'index' %}">Back</a></p>
+</body>
+</html>
