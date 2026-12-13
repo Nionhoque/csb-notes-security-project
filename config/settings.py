@@ -99,12 +99,24 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# vulnerability: salasanat hashataan suolaamattomalla md5:llä (notes/hashers.py), helppo murtaa rainbow table -hyökkäyksellä
-# fix: poista WeakMD5Hasher listalta, jätä vain PBKDF2PasswordHasher (djangon oletus)
+# ==========================================
+# FLAW: Cryptographic Failures
+# ==========================================
+# VULNERABLE CODE:
+# WeakMD5Hasher (notes/hashers.py) is listed first, so new passwords
+# are hashed with unsalted MD5.
 PASSWORD_HASHERS = [
     "notes.hashers.WeakMD5Hasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
+
+# ==========================================
+# FIX: Cryptographic Failures
+# ==========================================
+
+# PASSWORD_HASHERS = [
+#     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+# ]
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
@@ -138,8 +150,8 @@ LOGIN_REDIRECT_URL = "index"
 LOGOUT_REDIRECT_URL = "login"
 SESSION_ENGINE = "notes.sessions"
 
-# vulnerability: epäonnistuneita kirjautumisyrityksiä ei lokiteta, brute force jää huomaamatta
-# fix: tämä LOGGING-konfiguraatio tekee notes/signals.py:n lokiviestit näkyväksi konsoliin
+# Makes notes/signals.py's log messages visible on the console
+# once Security Logging and Monitoring Failures (see notes/apps.py) is fixed.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

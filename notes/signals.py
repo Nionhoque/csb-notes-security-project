@@ -1,3 +1,7 @@
+# VULNERABLE CODE:
+# This receiver exists but is never loaded (see notes/apps.py), so
+# failed login attempts are never logged anywhere.
+
 import logging
 from django.contrib.auth.signals import user_login_failed
 from django.dispatch import receiver

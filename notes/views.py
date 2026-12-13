@@ -52,16 +52,38 @@ def add_note(request):
     return render(request, "notes/add_note.html", {"error": error})
 
 
+# ==========================================
+# FLAW: Broken Access Control
+# ==========================================
+
 @login_required
 def note_detail(request, note_id):
+    # VULNERABLE CODE:
+    # No ownership verification is performed.
     note = Note.objects.get(pk=note_id)
 
-    # vulnerability: broken access control, anyone logged in can read any note by changing note_id
-    # fix: check that the note belongs to the logged in user
-    # if note.owner != request.user:
-    #     raise PermissionDenied
-
     return render(request, "notes/note_detail.html", {"note": note})
+
+
+# ==========================================
+# FIX: Broken Access Control
+# ==========================================
+
+# @login_required
+# def note_detail(request, note_id):
+#     # FIX: Only allow users to access their own notes.
+#     note = get_object_or_404(
+#         Note,
+#         pk=note_id,
+#         owner=request.user
+#     )
+#
+#     return render(request, "notes/note_detail.html", {"note": note})
+
+
+# ==========================================
+# FLAW: Injection (SQL Injection)
+# ==========================================
 
 @login_required
 def search(request):
@@ -71,8 +93,8 @@ def search(request):
     if q:
         cursor = connection.cursor()
 
-        # vulnerability: sql injection, query built with string concatenation
-        # fix: cursor.execute("SELECT id, content FROM notes_note WHERE owner_id = %s AND content LIKE %s", [request.user.id, '%' + q + '%'])
+        # VULNERABLE CODE:
+        # Query is built with string concatenation, allowing SQL injection.
         cursor.execute(
             "SELECT id, content FROM notes_note WHERE owner_id = "
             + str(request.user.id)
@@ -83,6 +105,28 @@ def search(request):
         results = cursor.fetchall()
 
     return render(request, "notes/search.html", {"results": results, "q": q})
+
+
+# ==========================================
+# FIX: Injection (SQL Injection)
+# ==========================================
+
+# @login_required
+# def search(request):
+#     q = request.GET.get("q", "")
+#     results = []
+#
+#     if q:
+#         cursor = connection.cursor()
+#
+#         # FIX: Use a parameterized query instead of string concatenation.
+#         cursor.execute(
+#             "SELECT id, content FROM notes_note WHERE owner_id = %s AND content LIKE %s",
+#             [request.user.id, "%" + q + "%"]
+#         )
+#         results = cursor.fetchall()
+#
+#     return render(request, "notes/search.html", {"results": results, "q": q})
 
 @login_required
 def delete_note(request, note_id):

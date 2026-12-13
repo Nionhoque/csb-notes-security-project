@@ -2,9 +2,13 @@ import hashlib
 from django.contrib.auth.hashers import BasePasswordHasher
 
 
+# ==========================================
+# FLAW: Cryptographic Failures
+# ==========================================
+
 class WeakMD5Hasher(BasePasswordHasher):
-    # vulnerability: salasanat hashataan suolaamattomalla md5:llä, helppo murtaa rainbow table -hyökkäyksellä
-    # fix: poista tämä hasher PASSWORD_HASHERS-listasta, käytä vain PBKDF2PasswordHasher:ia
+    # VULNERABLE CODE:
+    # Passwords are hashed with plain, unsalted MD5.
     algorithm = "weak_md5"
 
     def salt(self):
@@ -19,3 +23,10 @@ class WeakMD5Hasher(BasePasswordHasher):
     def safe_summary(self, encoded):
         algorithm, hash_value = encoded.split("$", 1)
         return {"algorithm": algorithm, "hash": hash_value}
+
+
+# ==========================================
+# FIX: Cryptographic Failures
+# ==========================================
+# FIX: Remove WeakMD5Hasher from PASSWORD_HASHERS in settings.py
+# and let Django use its default PBKDF2PasswordHasher instead.
