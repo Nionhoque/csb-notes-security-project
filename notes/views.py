@@ -88,9 +88,7 @@ def search(request):
 def delete_note(request, note_id):
     note = Note.objects.get(pk=note_id)
 
-    if note.owner == request.user:
-        # vulnerability: deletes on GET, csrf protection does not cover GET requests
-        # fix: only delete when request.method == "POST", and submit the delete via a form with {% csrf_token %}
+    if note.owner == request.user and request.method == "POST":
         note.delete()
 
     return redirect("index")

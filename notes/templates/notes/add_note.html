@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add note</title>
+</head>
+<body>
+  <h1>Add note</h1>
+  <form method="post">
+    {% csrf_token %}
+    <textarea name="content" placeholder="Write your note..."></textarea>
+    <button type="submit">Save</button>
+  </form>
+  {% if error %}
+    <p>{{ error }}</p>
+  {% endif %}
+  <p><a href="{% url 'index' %}">Back</a></p>
+</body>
+</html>
